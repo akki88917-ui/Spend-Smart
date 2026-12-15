@@ -1,52 +1,56 @@
 {% extends "base.html" %}
 {% block title %}Dashboard — Spendly{% endblock %}
 {% block content %}
-<div class="max-w-6xl mx-auto">
-    <!-- Stats Header -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-            <h3 class="text-slate-500 text-xs font-bold uppercase">Total Balance</h3>
-            <p class="text-3xl font-black mt-2 text-slate-800">₹{{ "%.0f"|format(balance|default(0)) }}</p>
+<div class="max-w-6xl mx-auto space-y-8">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h2 class="text-3xl font-bold text-slate-900 tracking-tight">Financial Overview</h2>
+            <p class="text-slate-500">Welcome back, {{ session.get('user_name', 'User') }}. Here is your financial summary.</p>
         </div>
-        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-            <h3 class="text-slate-500 text-xs font-bold uppercase">Income This Month</h3>
-            <p class="text-3xl font-black mt-2 text-emerald-600">₹{{ "%.0f"|format(cm_income|default(0)) }}</p>
+        <a href="/analytics" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl font-bold transition shadow-lg shadow-indigo-200">
+            Full Analytics 📊
+        </a>
+    </div>
+
+    <!-- Financial Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Balance</p>
+            <h3 class="text-2xl font-black mt-1 text-slate-800">₹{{ "%.0f"|format(balance|default(0)) }}</h3>
         </div>
-        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-            <h3 class="text-slate-500 text-xs font-bold uppercase">Expenses This Month</h3>
-            <p class="text-3xl font-black mt-2 text-red-600">₹{{ "%.0f"|format(cm_expense|default(0)) }}</p>
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Income</p>
+            <h3 class="text-2xl font-black mt-1 text-emerald-600">₹{{ "%.0f"|format(cm_income|default(0)) }}</h3>
+        </div>
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Expenses</p>
+            <h3 class="text-2xl font-black mt-1 text-rose-600">₹{{ "%.0f"|format(cm_expense|default(0)) }}</h3>
+        </div>
+        <div class="bg-indigo-900 p-6 rounded-3xl shadow-lg text-white">
+            <p class="text-indigo-300 text-xs font-bold uppercase tracking-wider">Net Savings</p>
+            <h3 class="text-2xl font-black mt-1">₹{{ "%.0f"|format(cm_saved|default(0)) }}</h3>
         </div>
     </div>
 
-    <!-- Scanner & Recent History -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <!-- AI Scanner Card -->
-        <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
-            <h3 class="font-bold text-slate-800 text-xl mb-4">📄 AI Receipt Scanner</h3>
-            <form action="/scan-receipt" method="POST" enctype="multipart/form-data" class="space-y-4">
-                <input type="file" name="file" accept="image/*" capture="environment" class="w-full text-sm border p-3 rounded-xl">
-                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition">
-                    Scan & Save Expense
-                </button>
-            </form>
-            {% if result %}
-                <div class="mt-6 p-4 bg-emerald-50 rounded-xl border border-emerald-200">
-                    <p class="text-sm font-bold text-emerald-800">Result: {{ result }}</p>
-                    <p class="text-xs text-emerald-700 mt-1">Note: {{ treatment }}</p>
-                </div>
-            {% endif %}
-        </div>
-
-        <!-- Quick Summary -->
-        <div class="bg-emerald-950 text-white p-8 rounded-3xl shadow-lg">
-            <h3 class="font-bold text-xl mb-4 text-emerald-200">Monthly Insight</h3>
-            <p class="text-emerald-300">You are tracking your finances well.</p>
-            <div class="mt-6">
-                <a href="/analytics" class="block text-center bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition">
-                    View Full Analytics 📊
-                </a>
+    <!-- AI Receipt Scanner -->
+    <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+        <h3 class="font-bold text-slate-800 text-xl mb-6">📄 AI Receipt Scanner</h3>
+        <form action="/scan-receipt" method="POST" enctype="multipart/form-data" class="grid md:grid-cols-2 gap-6 items-center">
+            <div class="border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center hover:bg-slate-50 transition cursor-pointer">
+                <input type="file" name="file" accept="image/*" capture="environment" class="text-sm w-full">
             </div>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl shadow-lg transition-all">
+                Scan & Save Receipt
+            </button>
+        </form>
+        
+                {% if result %}
+        <div class="mt-6 p-5 bg-emerald-50 rounded-2xl border border-emerald-200 text-emerald-800">
+            <p class="font-bold">Scan Complete!</p>
+            <p class="text-sm mt-1">{{ treatment }}</p>
         </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}
