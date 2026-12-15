@@ -56,32 +56,8 @@ def login():
 @app.route("/dashboard", methods=["GET", "POST"])
 def dashboard():
     if 'user_id' not in session: return redirect(url_for("login"))
-    result, treatment = None, None
-    if request.method == "POST" and 'file' in request.files:
-        file = request.files['file']
-        if file.filename != '':
-            name = file.filename.lower()
-            if "tomato" in name:
-                result = "Tomato Early Blight"
-                treatment = "Remove infected leaves and apply organic copper fungicide."
-            elif "yellow" in name or "curl" in name:
-                result = "Yellow Leaf Curl Virus"
-                treatment = "Apply neem oil spray and remove infected plants."
-            else:
-                result = "Healthy Leaf / Minor Stress"
-                treatment = "Maintain regular organic compost and balanced watering."
-            
-            # Save scan to database
-            conn = get_db()
-            cur = conn.cursor()
-            cur.execute(
-                "INSERT INTO scans (user_id, type, label, amount, date) VALUES (%s, %s, %s, %s, %s)",
-                (session['user_id'], 'leaf', result, 0.0, datetime.now().strftime('%Y-%m-%d'))
-            )
-            conn.commit(); cur.close(); conn.close()
-            
-    return render_template("dashboard.html", result=result, treatment=treatment)
-
+    # The dashboard now just shows the upload interface
+    return render_template("dashboard.html")
 @app.route("/scan-receipt", methods=["POST"])
 def scan_receipt():
     if 'user_id' not in session:
