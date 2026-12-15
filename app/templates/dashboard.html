@@ -1,41 +1,37 @@
 {% extends "base.html" %}
 {% block title %}Dashboard — AgriAssist{% endblock %}
 {% block content %}
-<div class="max-w-4xl mx-auto space-y-8">
-    
-    <!-- Header -->
-    <div class="flex justify-between items-center">
-        <h2 class="text-3xl font-bold text-slate-900">Farmer Dashboard</h2>
-        <a href="/analytics" class="bg-emerald-700 text-white px-6 py-2 rounded-xl font-bold hover:bg-emerald-800">View Analytics 📊</a>
+<div class="max-w-3xl mx-auto mt-6">
+    <!-- Header with Analytics button -->
+    <div class="flex justify-between items-center mb-10">
+        <div>
+            <h2 class="text-3xl font-bold text-slate-900">Expense Dashboard</h2>
+            <p class="text-slate-500">Scan receipts to track your farm expenses.</p>
+        </div>
+        <a href="/analytics" class="bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-emerald-800 transition">View Analytics 📊</a>
     </div>
 
-    <!-- Scanners Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <!-- Leaf Scanner -->
-        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
-            <h3 class="font-bold text-lg mb-4">📸 AI Leaf Scanner</h3>
-            <form method="POST" enctype="multipart/form-data" class="space-y-3">
-                <input type="file" name="file" accept="image/*" capture="environment" class="w-full text-sm border p-2 rounded-xl">
-                <button type="submit" class="w-full bg-emerald-600 text-white py-2 rounded-xl font-bold">Analyze Leaf</button>
-            </form>
-        </div>
-
-        <!-- Bill Scanner -->
-        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
-            <h3 class="font-bold text-lg mb-4">📄 Auto-Scan Bill/Receipt</h3>
-            <form action="/scan-receipt" method="POST" enctype="multipart/form-data" class="space-y-3">
-                <input type="file" name="file" accept="image/*" capture="environment" class="w-full text-sm border p-2 rounded-xl">
-                <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-xl font-bold">Scan & Save Total</button>
-            </form>
-        </div>
+    <!-- Single Professional Scanner -->
+    <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+        <h3 class="font-bold text-slate-800 text-xl mb-2">📄 AI Receipt Scanner</h3>
+        <p class="text-slate-500 text-sm mb-6">Upload or photograph your bill. The AI will extract the total amount and save it for you.</p>
+        
+        <form action="/scan-receipt" method="POST" enctype="multipart/form-data" class="space-y-4">
+            <div class="border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center bg-slate-50 hover:bg-slate-100 transition cursor-pointer">
+                <input type="file" name="file" accept="image/*" capture="environment" class="mx-auto block" required>
+            </div>
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl shadow-lg transition-all">
+                Extract & Save Total
+            </button>
+        </form>
     </div>
 
-    <!-- Results Display -->
+    <!-- Success Message -->
     {% if result %}
-    <div class="p-6 bg-emerald-50 rounded-2xl border border-emerald-200">
-        <p class="font-bold text-emerald-900">Diagnosis: {{ result }}</p>
-        <p class="text-sm mt-2 text-emerald-800">Treatment: {{ treatment }}</p>
-    </div>
+        <div class="mt-6 p-6 bg-emerald-50 rounded-2xl border border-emerald-200 text-emerald-900 shadow-sm">
+            <p class="font-bold text-lg underline">Scan Successful!</p>
+            <p class="mt-1">Successfully added: <strong>{{ treatment }}</strong></p>
+        </div>
     {% endif %}
 </div>
 {% endblock %}
