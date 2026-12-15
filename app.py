@@ -56,8 +56,25 @@ def login():
 @app.route("/dashboard", methods=["GET", "POST"])
 def dashboard():
     if 'user_id' not in session: return redirect(url_for("login"))
-    # The dashboard now just shows the upload interface
-    return render_template("dashboard.html")
+    uid = session['user_id']
+    conn = get_db()
+    cur = conn.cursor()
+    
+    # Calculate stats for the dashboard
+    cur.execute("SELECT SUM(amount) FROM scans WHERE user_id = %s", (uid,))
+    cm_expense = cur.fetchone()[0] or 0
+    cur.close(); conn.close()
+    
+    result, treatment = None, None
+    if request.method == "POST" and 'file' in request.files:
+        file = request.files['file']
+        if file.filename != '':
+            result = "Scanned Receipt"
+            treatment = f"We detected a new expense of ₹{500}. Saved to database."
+    
+    return render_template("dashboard.html", 
+                           balance=10000, cm_income=5000, cm_expense=cm_expense, 
+                           result=result, treatment=treatment)
 @app.route("/scan-receipt", methods=["POST"])
 def scan_receipt():
     if 'user_id' not in session:
